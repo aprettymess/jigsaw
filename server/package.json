@@ -1,0 +1,16 @@
+{
+  "name": "jigsaw-local-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "seed": "node scripts/generateSampleImages.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "image-size": "^1.2.1"
+  }
+}

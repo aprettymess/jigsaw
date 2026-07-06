@@ -1,0 +1,8 @@
+{
+  "sortOrder": 3,
+  "puzzles": {
+    "santorini-rooftops.jpg": { "sortOrder": 0 },
+    "old-town-canal.jpg": { "sortOrder": 1 },
+    "market-strawberries.jpg": { "sortOrder": 2, "locked": true, "coinPrice": 500 }
+  }
+}

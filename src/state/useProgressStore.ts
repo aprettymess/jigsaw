@@ -1,0 +1,71 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import { mergeProgress, progressKey, RemoteProgressRow } from '../services/progressService';
+import type { Difficulty, PuzzleProgress } from '../types';
+
+interface ApplyResultInfo {
+  isNewBestStars: boolean;
+  isNewBestTime: boolean;
+  /** The stored (merged, best-of) record — callers push this to the backend. */
+  merged: PuzzleProgress;
+}
+
+interface ProgressState {
+  /** Keyed by `${puzzleId}:${difficulty}`. Mirrors the user_progress table. */
+  progress: Record<string, PuzzleProgress>;
+  /** Coin-locked puzzles "unlocked" via the mock dev unlock (§9 stub only). */
+  mockUnlockedIds: string[];
+  applyResult: (puzzleId: string, difficulty: Difficulty, stars: number, timeSeconds: number) => ApplyResultInfo;
+  mergeRemote: (rows: RemoteProgressRow[]) => void;
+  mockUnlock: (id: string) => void;
+}
+
+export const useProgressStore = create<ProgressState>()(
+  persist(
+    (set, get) => ({
+      progress: {},
+      mockUnlockedIds: [],
+
+      applyResult: (puzzleId, difficulty, stars, timeSeconds) => {
+        const key = progressKey(puzzleId, difficulty);
+        const prev = get().progress[key];
+        const isNewBestStars = !prev || stars > prev.bestStars;
+        const isNewBestTime = !prev || prev.bestTimeSeconds == null || timeSeconds < prev.bestTimeSeconds;
+        // "Replay only improves": merge keeps the best of old and new.
+        // Pushing to the backend is the caller's job (useSessionStore) —
+        // importing auth state here would create a require cycle.
+        const next = mergeProgress(prev, { completed: true, bestStars: stars, bestTimeSeconds: timeSeconds });
+        set((state) => ({ progress: { ...state.progress, [key]: next } }));
+
+        return { isNewBestStars, isNewBestTime, merged: next };
+      },
+
+      mergeRemote: (rows) => {
+        set((state) => {
+          const merged = { ...state.progress };
+          for (const row of rows) {
+            const key = progressKey(row.puzzleId, row.difficulty);
+            merged[key] = mergeProgress(merged[key], {
+              completed: row.completed,
+              bestStars: row.bestStars,
+              bestTimeSeconds: row.bestTimeSeconds,
+            });
+          }
+          return { progress: merged };
+        });
+      },
+
+      mockUnlock: (id) => {
+        set((state) =>
+          state.mockUnlockedIds.includes(id) ? state : { mockUnlockedIds: [...state.mockUnlockedIds, id] },
+        );
+      },
+    }),
+    {
+      name: '@jigsaw/progress',
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
+);

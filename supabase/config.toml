@@ -1,0 +1,11 @@
+# Function-level settings applied by `supabase functions deploy`.
+
+# register-puzzle authenticates with its own ADMIN_INGEST_SECRET header (it is
+# an admin ingestion hook, not a user-facing endpoint). Without this setting
+# the platform gateway would reject every request for lacking a user JWT
+# before the function's own secret check ever ran.
+[functions.register-puzzle]
+verify_jwt = false
+
+# generate-geometry is called by signed-in app users; keep default JWT
+# verification (no entry needed, listed here for documentation).

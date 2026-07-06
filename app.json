@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Jigsaw Puzzles",
+    "slug": "jigsaw-puzzles",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.placeholder.jigsawpuzzles"
+    },
+    "android": {
+      "package": "com.placeholder.jigsawpuzzles"
+    },
+    "plugins": [
+      "expo-audio"
+    ]
+  }
+}

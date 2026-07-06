@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+server/node_modules/
+
+# expo / metro output
+.expo/
+dist/
+dist-check/
+web-build/
+.metro-health-check*
+
+# native projects are GENERATED via `npx expo prebuild` (CNG workflow) —
+# do not commit them; delete and re-run prebuild to regenerate.
+android/
+ios/
+
+# build artifacts
+*.apk
+*.aab
+release/
+
+# env & secrets (.env.example IS committed)
+.env
+.env.*
+!.env.example
+
+# local dev server runtime data (progress/profiles live here)
+server/data/
+
+# machine-local Claude Code permissions
+.claude/settings.local.json
+
+# logs & OS junk
+npm-debug.log*
+yarn-error.log
+*.log
+.DS_Store
+Thumbs.db
