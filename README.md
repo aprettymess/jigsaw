@@ -72,12 +72,18 @@ Native projects are **generated, not committed** (Expo CNG): `android/` and
 **Android APK** (installable on any Android device, built locally):
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+# one-time: SDK path must be space-free or NDK clang++ silently mislinks
+New-Item -ItemType Junction -Path C:\AndroidSdk -Target "$env:LOCALAPPDATA\Android\Sdk"
 npx expo prebuild --platform android --no-install
-cd android; .\gradlew.bat assembleRelease
-# output: android\app\build\outputs\apk\release\app-release.apk
+
+# every build:
+scripts\build-apk.bat
+# output: android\app\build\outputs\apk\release\app-release.apk (~130 MB universal)
 ```
+
+`scripts\build-apk.bat` wraps Gradle with the Windows fixes this needs (the
+space-free SDK junction, lintVital skipped, extra Metaspace). Install the APK
+with `adb install <apk>` or copy it to a phone and open it.
 
 Install it with `adb install app-release.apk` or copy it to a phone. Note:
 release builds are signed with the debug keystore (fine for testing, NOT for
