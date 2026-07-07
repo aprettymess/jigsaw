@@ -124,6 +124,7 @@ export async function localFetchProfile(userId: string, fallback: Profile): Prom
     displayName: data.displayName ?? fallback.displayName,
     coinBalance: data.coinBalance ?? 0,
     isAnonymous: true,
+    email: null,
   };
 }
 

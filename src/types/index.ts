@@ -109,4 +109,6 @@ export interface Profile {
   displayName: string;
   coinBalance: number;
   isAnonymous: boolean;
+  /** Set once the account is linked to email/Google; null for guests. */
+  email: string | null;
 }

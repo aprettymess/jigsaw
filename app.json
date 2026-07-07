@@ -3,6 +3,7 @@
     "name": "Jigsaw Puzzles",
     "slug": "jigsaw-puzzles",
     "version": "0.1.0",
+    "scheme": "jigsawpuzzles",
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -18,7 +19,8 @@
       "package": "com.placeholder.jigsawpuzzles"
     },
     "plugins": [
-      "expo-audio"
+      "expo-audio",
+      "expo-web-browser"
     ]
   }
 }

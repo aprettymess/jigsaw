@@ -49,10 +49,48 @@ category, each image becomes a puzzle. Sample images are generated on first
 
 Backend priority at runtime: **Supabase** (when `.env` is filled in) → **local
 server** (when reachable) → **offline guest** (bundled placeholder catalog,
-AsyncStorage-only progress). To go to the cloud later, copy `.env.example` to
-`.env`, fill in your project URL + anon key, apply
-`supabase/migrations/0001_initial.sql`, and deploy the two Edge Functions —
-nothing else changes.
+AsyncStorage-only progress).
+
+## Accounts & cloud sync (Supabase)
+
+The app is anonymous-first: it always starts playable with no sign-in. With
+Supabase configured, players can upgrade to an **email/password** or **Google**
+account from Main Menu → account chip (or Settings → account). Upgrading an
+anonymous session keeps the same user id, so progress and coins carry over;
+signing in on a second device merges progress highest-star-wins (server-side,
+`merge_user_progress` in the migration).
+
+Setup (~10 minutes, free tier is fine):
+
+1. **Create a project** at [supabase.com](https://supabase.com) → copy the
+   Project URL and anon/public key into `.env` (see `.env.example`), then
+   restart Metro with `npx expo start --clear`.
+2. **Schema**: paste `supabase/migrations/0001_initial.sql` into the SQL
+   editor and run it (tables, RLS, storage buckets, merge function).
+3. **Auth providers** (Dashboard → Authentication → Sign In / Up):
+   - Enable **Anonymous sign-ins** (required — first-open guest sessions).
+   - Enable **Email**. For quick testing, turn OFF "Confirm email"; leave it
+     ON for real deployments (users confirm via emailed link before sign-in).
+   - Enable **Google**: in
+     [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+     create an OAuth client ID of type **Web application** with authorized
+     redirect URI `https://<your-project-ref>.supabase.co/auth/v1/callback`,
+     then paste its Client ID + Secret into the Google provider in Supabase.
+   - Optional: enable **manual account linking** (Auth settings) so a guest
+     upgrading via Google keeps the same user id; without it, Google sign-in
+     from a guest session switches to a separate account (progress still
+     merges in).
+4. **Redirect URLs** (Authentication → URL Configuration): add
+   `jigsawpuzzles://auth-callback` (standalone builds) and your Expo Go dev
+   URL, e.g. `exp://192.168.1.50:8081/--/auth-callback` (shown in the Metro
+   terminal; the IP is your dev machine's).
+5. Edge Functions (optional, for content ingestion/user uploads):
+   `supabase functions deploy register-puzzle generate-geometry` — see
+   `supabase/config.toml`.
+
+No code changes are needed to switch backends: with `.env` filled, catalog,
+auth, profiles and progress all use Supabase; without it, the local dev
+server / offline guest path is used.
 
 Verify the geometry engine without a device:
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { colors, fontSize, spacing } from '../config/theme';
@@ -17,13 +17,19 @@ export function MainMenuScreen({ navigation }: Props) {
   return (
     <Screen>
       <View style={styles.header}>
-        <View style={styles.accountChip}>
+        <TouchableOpacity
+          style={styles.accountChip}
+          onPress={() => navigation.navigate('Account')}
+          activeOpacity={0.7}
+        >
           <Text style={styles.avatar}>{profile.displayName.charAt(0).toUpperCase()}</Text>
           <View>
             <Text style={styles.accountName}>{profile.displayName}</Text>
-            {profile.isAnonymous && <Text style={styles.accountHint}>Guest</Text>}
+            <Text style={styles.accountHint}>
+              {profile.isAnonymous ? 'Guest — tap to sign in' : (profile.email ?? 'Signed in')}
+            </Text>
           </View>
-        </View>
+        </TouchableOpacity>
         <CoinBalance />
       </View>
 

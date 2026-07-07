@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { colors, fontSize, radius, spacing } from '../config/theme';
@@ -53,19 +53,17 @@ export function SettingsScreen({ navigation }: Props) {
         <Text style={styles.sectionTitle}>Account</Text>
         <Text style={styles.accountText}>
           {getBackendMode() === 'supabase'
-            ? `Signed in anonymously as ${profile.displayName}. Progress syncs across devices once you link an account.`
+            ? profile.isAnonymous
+              ? `Signed in anonymously as ${profile.displayName}. Progress syncs across devices once you link an account.`
+              : `Signed in as ${profile.email ?? profile.displayName}. Progress syncs across devices.`
             : getBackendMode() === 'local'
               ? 'Connected to the local dev server. Progress and coins sync to it (server/data/db.json).'
               : 'Playing as a local guest (no backend reachable). Progress is saved on this device.'}
         </Text>
         <Button
-          label="Link account for cross-device sync"
+          label={profile.isAnonymous ? 'Sign in / create account' : 'Manage account'}
           variant="secondary"
-          onPress={() =>
-            // STUB (CLAUDE.md §7): anonymous -> email/social upgrade flow is
-            // a hook only in this build.
-            Alert.alert('Coming soon', 'Account linking (email / social) is not available yet.')
-          }
+          onPress={() => navigation.navigate('Account')}
         />
       </View>
     </Screen>

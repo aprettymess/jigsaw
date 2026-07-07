@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import type { Difficulty, TabStyle } from '../types';
+import { AccountScreen } from '../screens/AccountScreen';
 import { MainMenuScreen } from '../screens/MainMenuScreen';
 import { CategorySelectScreen } from '../screens/CategorySelectScreen';
 import { LevelSelectScreen } from '../screens/LevelSelectScreen';
@@ -18,6 +19,7 @@ export type RootStackParamList = {
   Game: { puzzleId: string; difficulty: Difficulty; tabStyle: TabStyle; rotationEnabled: boolean };
   Settings: undefined;
   Credits: undefined;
+  Account: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -32,6 +34,7 @@ export function AppNavigator() {
       <Stack.Screen name="Game" component={GameScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
       <Stack.Screen name="Credits" component={CreditsScreen} />
+      <Stack.Screen name="Account" component={AccountScreen} />
     </Stack.Navigator>
   );
 }

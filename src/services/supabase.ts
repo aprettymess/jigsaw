@@ -23,6 +23,9 @@ export function getSupabase(): SupabaseClient | null {
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        // OAuth (Google) runs through the system browser and returns an auth
+        // code via deep link; PKCE lets us exchange it without a client secret.
+        flowType: 'pkce',
       },
     });
   }
