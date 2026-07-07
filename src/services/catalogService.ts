@@ -43,7 +43,28 @@ export async function fetchRemoteCatalog(): Promise<Catalog | null> {
       sortOrder: row.sort_order ?? 0,
       locked: !!row.locked,
       coinPrice: row.coin_price ?? null,
+      status: row.status === 'pending' || row.status === 'rejected' ? row.status : 'approved',
     }));
+
+    // User uploads store a PATH into the private user-uploads bucket (RLS
+    // means only the owner/admin ever receives these rows) — sign them so
+    // <Image>/Skia can load them like any URL.
+    const uploadPaths = puzzles.filter((p) => p.source === 'user_upload' && !p.imageUrl.startsWith('http'));
+    if (uploadPaths.length > 0) {
+      const { data: signed } = await supabase.storage
+        .from('user-uploads')
+        .createSignedUrls(uploadPaths.map((p) => p.imageUrl), 60 * 60 * 12);
+      if (signed) {
+        const byPath = new Map(signed.filter((s) => s.signedUrl).map((s) => [s.path, s.signedUrl]));
+        for (const p of uploadPaths) {
+          const url = byPath.get(p.imageUrl);
+          if (url) {
+            p.thumbnailUrl = url;
+            p.imageUrl = url;
+          }
+        }
+      }
+    }
 
     const difficultyConfigs: DifficultyConfig[] = (configsRes.data ?? []).map((row: any) => ({
       puzzleId: String(row.puzzle_id),

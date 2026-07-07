@@ -33,6 +33,16 @@ export function PuzzleCard({ puzzle, index, progress, gateLocked, coinLocked, on
       </View>
       {gateLocked && <LockedOverlay caption="Complete the previous puzzle to unlock" />}
       {!gateLocked && coinLocked && <LockedOverlay coinPrice={puzzle.coinPrice} />}
+      {puzzle.status === 'pending' && (
+        <View style={styles.statusRibbon}>
+          <Text style={styles.statusText}>In review</Text>
+        </View>
+      )}
+      {puzzle.status === 'rejected' && (
+        <View style={[styles.statusRibbon, styles.statusRejected]}>
+          <Text style={styles.statusText}>Rejected</Text>
+        </View>
+      )}
     </TouchableOpacity>
   );
 }
@@ -51,4 +61,15 @@ const styles = StyleSheet.create({
   meta: { padding: spacing.sm + 2, gap: 4 },
   name: { color: colors.text, fontSize: fontSize.sm, fontWeight: '700' },
   starsRow: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'space-between' },
+  statusRibbon: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+    backgroundColor: colors.accent,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+  },
+  statusRejected: { backgroundColor: colors.danger },
+  statusText: { color: '#20242B', fontSize: fontSize.xs, fontWeight: '800' },
 });

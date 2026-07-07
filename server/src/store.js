@@ -78,6 +78,30 @@ export class JsonStore {
     });
   }
 
+  /** Global ranking for one (puzzle, difficulty) across all local users. */
+  getLeaderboard(puzzleId, difficulty, limit = 50) {
+    const key = `${puzzleId}:${difficulty}`;
+    const entries = [];
+    for (const [userId, byKey] of Object.entries(this.data.progress)) {
+      const row = byKey[key];
+      if (!row?.completed || row.bestTimeSeconds == null) continue;
+      entries.push({
+        displayName: this.data.profiles[userId]?.displayName ?? 'Player',
+        bestTimeSeconds: row.bestTimeSeconds,
+        bestStars: row.bestStars ?? 0,
+        userId,
+      });
+    }
+    entries.sort((a, b) => a.bestTimeSeconds - b.bestTimeSeconds);
+    return entries.slice(0, Math.min(Math.max(limit, 1), 100)).map((e, i) => ({
+      rank: i + 1,
+      displayName: e.displayName,
+      bestTimeSeconds: e.bestTimeSeconds,
+      bestStars: e.bestStars,
+      userId: e.userId,
+    }));
+  }
+
   /**
    * Merge incoming rows using the same reconciliation rule as the client
    * (CLAUDE.md §5, highest-star-wins per field): completed is OR'd, bestStars

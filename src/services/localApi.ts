@@ -1,4 +1,4 @@
-import { NativeModules } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 
 import type { Catalog, Profile } from '../types';
 import type { RemoteProgressRow } from './progressService';
@@ -24,6 +24,14 @@ const FETCH_TIMEOUT_MS = 4000;
 export function getLocalApiBaseUrl(): string | null {
   const override = process.env.EXPO_PUBLIC_LOCAL_API_URL;
   if (override) return override.replace(/\/+$/, '');
+
+  // Web build: the page host IS the dev machine.
+  if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined' && window.location?.hostname) {
+      return `http://${window.location.hostname}:${LOCAL_API_PORT}`;
+    }
+    return null;
+  }
 
   const sourceCode = NativeModules?.SourceCode as
     | { scriptURL?: string; getConstants?: () => { scriptURL?: string } }
@@ -125,6 +133,7 @@ export async function localFetchProfile(userId: string, fallback: Profile): Prom
     coinBalance: data.coinBalance ?? 0,
     isAnonymous: true,
     email: null,
+    isAdmin: false,
   };
 }
 

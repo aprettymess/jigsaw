@@ -64,6 +64,8 @@ interface SessionState {
   dropPiece: (id: string, x: number, y: number, zoom: number) => void;
   rotatePiece: (id: string, zoom: number) => void;
   useHint: () => void;
+  /** +1 hint, earned by watching a rewarded ad. */
+  addBonusHint: () => void;
   selectPiece: (id: string | null) => void;
   pause: () => void;
   resumePlay: () => void;
@@ -298,6 +300,13 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     } else {
       persist(get());
     }
+  },
+
+  addBonusHint: () => {
+    const state = get();
+    if (state.status !== 'playing' && state.status !== 'paused') return;
+    set({ hintsRemaining: Math.min(state.hintsRemaining + 1, 9) });
+    persist(get());
   },
 
   selectPiece: (id) => {

@@ -1,25 +1,100 @@
+import * as ImagePicker from 'expo-image-picker';
+
 import type { PuzzleGeometry, TabStyle } from '../types';
 import { generatePuzzleGeometry } from '../engine';
 import { getSupabase } from './supabase';
 
 /**
- * User-uploaded custom images (CLAUDE.md §6.2) — SERVICE STUBS ONLY.
+ * User-uploaded custom images (CLAUDE.md §6.2) — FULL PIPELINE:
  *
- * The full upload flow (image picker -> Storage upload -> moderation ->
- * catalog row) is intentionally NOT built yet: the content-moderation
- * decision is flagged as an open question that must be resolved before the
- * flow is implemented (see README "Open questions"). The pieces below are
- * the seams the flow will plug into.
+ *   pick photo -> upload to the private `user-uploads` bucket
+ *              -> register a 'pending' puzzle in the "My Photos" category
+ *              -> trigger the moderate-image Edge Function
+ *                   (SafeSearch auto-verdict when VISION_API_KEY is set,
+ *                    otherwise manual review in the in-app Admin screen)
+ *
+ * Owners can always see and play their own uploads (they are private to
+ * them); 'rejected' uploads are blocked from play and flagged in the UI.
  */
 
-/** STUB: would use expo-image-picker (not yet a dependency, by design). */
-export async function pickImageStub(): Promise<'not_implemented'> {
-  return 'not_implemented';
+export interface UploadResult {
+  ok: boolean;
+  message?: string;
+  puzzleId?: string;
 }
 
-/** STUB: would upload to the private `user-uploads` Storage bucket. */
-export async function uploadImageStub(_localUri: string): Promise<'not_implemented'> {
-  return 'not_implemented';
+export async function pickAndUploadImage(): Promise<UploadResult> {
+  const supabase = getSupabase();
+  if (!supabase) {
+    return { ok: false, message: 'Photo uploads need Supabase configured (see README).' };
+  }
+  const { data: sessionData } = await supabase.auth.getSession();
+  const userId = sessionData.session?.user?.id;
+  if (!userId) return { ok: false, message: 'Sign in first (Account screen).' };
+
+  // 1. Pick.
+  const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!permission.granted) return { ok: false, message: 'Photo library permission was denied.' };
+  const picked = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    quality: 0.85,
+    exif: false,
+  });
+  if (picked.canceled || !picked.assets?.length) return { ok: false, message: 'No photo selected.' };
+  const asset = picked.assets[0];
+  if (!asset.width || !asset.height) return { ok: false, message: 'Could not read image size.' };
+
+  try {
+    // 2. Upload to the private bucket under the user's own folder (RLS).
+    const path = `${userId}/${Date.now()}.jpg`;
+    const bytes = await fetch(asset.uri).then((r) => r.arrayBuffer());
+    const { error: uploadError } = await supabase.storage
+      .from('user-uploads')
+      .upload(path, bytes, { contentType: asset.mimeType ?? 'image/jpeg' });
+    if (uploadError) return { ok: false, message: `Upload failed: ${uploadError.message}` };
+
+    // 3. Register the puzzle (status 'pending' is enforced by RLS).
+    const { data: category, error: catError } = await supabase
+      .from('categories')
+      .select('id')
+      .eq('name', 'My Photos')
+      .maybeSingle();
+    if (catError || !category) {
+      return { ok: false, message: 'The "My Photos" category is missing — apply migration 0002.' };
+    }
+    const { data: puzzle, error: insertError } = await supabase
+      .from('puzzles')
+      .insert({
+        category_id: category.id,
+        name: `My Photo ${new Date().toLocaleDateString()}`,
+        image_url: path, // storage path; the catalog fetch signs it per-user
+        image_width: asset.width,
+        image_height: asset.height,
+        source: 'user_upload',
+        owner_user_id: userId,
+        status: 'pending',
+      })
+      .select('id')
+      .single();
+    if (insertError || !puzzle) {
+      return { ok: false, message: `Could not register the puzzle: ${insertError?.message}` };
+    }
+
+    // 4. Kick moderation (non-fatal if it fails: stays pending for admins).
+    try {
+      await supabase.functions.invoke('moderate-image', { body: { puzzleId: puzzle.id } });
+    } catch (err) {
+      console.warn('upload: moderation trigger failed (stays pending)', err);
+    }
+
+    return {
+      ok: true,
+      puzzleId: puzzle.id,
+      message: 'Uploaded! Your photo appears under "My Photos" (visible only to you).',
+    };
+  } catch (err) {
+    return { ok: false, message: `Upload failed: ${String(err)}` };
+  }
 }
 
 /**

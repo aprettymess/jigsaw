@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import type { Difficulty, TabStyle } from '../types';
 import { AccountScreen } from '../screens/AccountScreen';
+import { AdminScreen } from '../screens/AdminScreen';
+import { LeaderboardScreen } from '../screens/LeaderboardScreen';
 import { MainMenuScreen } from '../screens/MainMenuScreen';
 import { CategorySelectScreen } from '../screens/CategorySelectScreen';
 import { LevelSelectScreen } from '../screens/LevelSelectScreen';
@@ -20,6 +22,8 @@ export type RootStackParamList = {
   Settings: undefined;
   Credits: undefined;
   Account: undefined;
+  Leaderboard: { puzzleId: string; difficulty: Difficulty };
+  Admin: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -35,6 +39,8 @@ export function AppNavigator() {
       <Stack.Screen name="Settings" component={SettingsScreen} />
       <Stack.Screen name="Credits" component={CreditsScreen} />
       <Stack.Screen name="Account" component={AccountScreen} />
+      <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
+      <Stack.Screen name="Admin" component={AdminScreen} />
     </Stack.Navigator>
   );
 }

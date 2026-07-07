@@ -45,6 +45,7 @@ const guestProfile: Profile = {
   coinBalance: 0,
   isAnonymous: true,
   email: null,
+  isAdmin: false,
 };
 
 /** Bumped by every initialize() run; stale runs stop writing (see below). */

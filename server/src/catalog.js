@@ -104,6 +104,7 @@ export function buildCatalog(imagesDir) {
         sortOrder: Number.isFinite(override.sortOrder) ? override.sortOrder : fileIndex,
         locked: !!override.locked,
         coinPrice: Number.isFinite(override.coinPrice) ? override.coinPrice : null,
+        status: 'approved',
       });
     });
 

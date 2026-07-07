@@ -201,7 +201,29 @@ this build does and why, all easy to change:
   stubbed button in Settings.
 - **App icon/splash/branding**: none yet; `app.json` uses placeholder ids.
 
-## Explicitly out of scope (per CLAUDE.md §11)
+## Beyond the original brief (added by user decision, superseding CLAUDE.md §11)
 
-Real payments/ads, multiplayer/leaderboards, full moderation pipeline, admin
-UI, hint logic, desktop builds.
+- **Leaderboards** — global fastest-times per (puzzle, difficulty), fed by the
+  existing progress sync (no separate submissions). Supabase RPCs in migration
+  0002; the local dev server has a parity endpoint. UI: completion overlay →
+  Leaderboard.
+- **Photo uploads + full moderation pipeline** — Categories → "＋ Photo" picks
+  from the library, uploads to the private `user-uploads` bucket, registers a
+  `pending` puzzle under "My Photos" (visible only to the uploader), then the
+  `moderate-image` Edge Function auto-approves/rejects via Cloud Vision
+  SafeSearch (`VISION_API_KEY` secret) or leaves it for manual review.
+- **Admin UI** — Settings → "Moderation queue" (users with
+  `profiles.is_admin`): preview, approve, reject pending uploads.
+- **Ads (AdMob)** — banner on Level Select, interstitial every 2nd completion,
+  rewarded ad for an extra hint. Native builds only (auto-disabled in Expo Go
+  and web); Google TEST ids until real ones are configured — see PLAYSTORE.md.
+- **Web build** — `npm run web` (dev) / `npm run build:web` (static export to
+  `dist-web/`). Skia runs on CanvasKit (wasm, fetched on load).
+- **Desktop build** — `npm run build:desktop` (Electron shell around the web
+  export; see `electron/main.js`).
+- **Hints** — implemented (3 per game + rewarded-ad top-up).
+
+Store-readiness checklist (signing, AdMob ids, privacy policy, data safety):
+**[PLAYSTORE.md](PLAYSTORE.md)**.
+
+Still stubbed by design: coin purchases/IAP (mock unlock only).

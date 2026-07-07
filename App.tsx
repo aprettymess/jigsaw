@@ -6,6 +6,7 @@ import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 
 import { AppNavigator } from './src/navigation/AppNavigator';
+import { initAds } from './src/services/ads';
 import { useAuthStore } from './src/state/useAuthStore';
 import { useCatalogStore } from './src/state/useCatalogStore';
 import { colors } from './src/config/theme';
@@ -28,6 +29,7 @@ export default function App() {
     // Both fall back to local/placeholder data when Supabase is not configured.
     void useAuthStore.getState().initialize();
     void useCatalogStore.getState().loadCatalog();
+    void initAds(); // no-op in Expo Go / web
   }, []);
 
   return (

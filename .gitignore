@@ -6,6 +6,7 @@ server/node_modules/
 .expo/
 dist/
 dist-check/
+dist-web/
 web-build/
 .metro-health-check*
 

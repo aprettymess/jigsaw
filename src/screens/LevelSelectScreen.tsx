@@ -8,6 +8,7 @@ import { useCatalogStore } from '../state/useCatalogStore';
 import { useProgressStore } from '../state/useProgressStore';
 import { isPuzzleGateUnlocked } from '../utils/progressSelectors';
 import { PuzzleCard } from '../components/catalog/PuzzleCard';
+import { AdBanner } from '../components/common/AdBanner';
 import { Screen } from '../components/common/Screen';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LevelSelect'>;
@@ -38,7 +39,9 @@ export function LevelSelectScreen({ navigation, route }: Props) {
         keyExtractor={(p) => p.id}
         contentContainerStyle={styles.list}
         renderItem={({ item, index }) => {
-          const gateLocked = !isPuzzleGateUnlocked(puzzles, progress, index);
+          // User uploads ("My Photos") are never sequentially gated.
+          const gateLocked =
+            item.source !== 'user_upload' && !isPuzzleGateUnlocked(puzzles, progress, index);
           const coinLocked = item.locked && !mockUnlockedIds.includes(item.id);
           return (
             <PuzzleCard
@@ -48,6 +51,13 @@ export function LevelSelectScreen({ navigation, route }: Props) {
               gateLocked={gateLocked}
               coinLocked={coinLocked}
               onPress={() => {
+                if (item.status === 'rejected') {
+                  Alert.alert(
+                    'Not available',
+                    'This photo was rejected by content moderation and cannot be played.',
+                  );
+                  return;
+                }
                 if (gateLocked) {
                   Alert.alert('Locked', 'Complete the previous puzzle (at any difficulty) to unlock this one.');
                   return;
@@ -70,6 +80,7 @@ export function LevelSelectScreen({ navigation, route }: Props) {
           );
         }}
       />
+      <AdBanner />
     </Screen>
   );
 }

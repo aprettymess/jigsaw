@@ -37,6 +37,7 @@ function makePuzzles(categoryId: string, seedPrefix: string, names: string[], lo
     sortOrder: i,
     locked: i === lockedIndex,
     coinPrice: i === lockedIndex ? 500 : null,
+    status: 'approved' as const,
   }));
 }
 

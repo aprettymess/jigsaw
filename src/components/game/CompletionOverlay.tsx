@@ -13,9 +13,17 @@ interface Props {
   onReplay: () => void;
   onNext: () => void;
   onBackToLevels: () => void;
+  onLeaderboard: () => void;
 }
 
-export function CompletionOverlay({ bestTimeSeconds, hasNextPuzzle, onReplay, onNext, onBackToLevels }: Props) {
+export function CompletionOverlay({
+  bestTimeSeconds,
+  hasNextPuzzle,
+  onReplay,
+  onNext,
+  onBackToLevels,
+  onLeaderboard,
+}: Props) {
   const puzzle = useSessionStore((s) => s.puzzle);
   const result = useSessionStore((s) => s.lastResult);
   if (!puzzle || !result) return null;
@@ -63,8 +71,9 @@ export function CompletionOverlay({ bestTimeSeconds, hasNextPuzzle, onReplay, on
         <Text style={styles.coins}>+{result.coinsAwarded} coins</Text>
 
         <View style={styles.buttons}>
-          <Button label="Replay" variant="secondary" onPress={onReplay} />
           {hasNextPuzzle && <Button label="Next Puzzle" onPress={onNext} />}
+          <Button label="Leaderboard" variant="secondary" onPress={onLeaderboard} />
+          <Button label="Replay" variant="secondary" onPress={onReplay} />
           <Button label="Back to Levels" variant="ghost" onPress={onBackToLevels} />
         </View>
       </View>

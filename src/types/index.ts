@@ -42,6 +42,8 @@ export interface Puzzle {
   sortOrder: number;
   locked: boolean;
   coinPrice: number | null;
+  /** Moderation state; curated content is always 'approved'. */
+  status: 'pending' | 'approved' | 'rejected';
 }
 
 export interface DifficultyConfig {
@@ -111,4 +113,6 @@ export interface Profile {
   isAnonymous: boolean;
   /** Set once the account is linked to email/Google; null for guests. */
   email: string | null;
+  /** Moderator: unlocks the in-app Admin screen (profiles.is_admin). */
+  isAdmin: boolean;
 }

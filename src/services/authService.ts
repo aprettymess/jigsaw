@@ -216,7 +216,14 @@ export async function fetchOrCreateProfile(userId: string, fallback: Profile): P
           : email
             ? email.split('@')[0]
             : (data.display_name ?? fallback.displayName);
-      return { userId, displayName, coinBalance: data.coin_balance ?? 0, isAnonymous, email };
+      return {
+        userId,
+        displayName,
+        coinBalance: data.coin_balance ?? 0,
+        isAnonymous,
+        email,
+        isAdmin: !!data.is_admin,
+      };
     }
     // Normally created by the DB trigger on signup; insert as a fallback.
     const { error: insertError } = await supabase.from('profiles').insert({
@@ -225,7 +232,7 @@ export async function fetchOrCreateProfile(userId: string, fallback: Profile): P
       coin_balance: fallback.coinBalance,
     });
     if (insertError) console.warn('auth: profile insert failed', insertError);
-    return { ...fallback, userId, isAnonymous, email };
+    return { ...fallback, userId, isAnonymous, email, isAdmin: false };
   } catch (err) {
     console.warn('auth: fetchOrCreateProfile threw', err);
     return null;

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SharedValue } from 'react-native-reanimated';
 
 import { colors, fontSize, radius, spacing } from '../../config/theme';
+import { showRewardedForHint } from '../../services/ads';
 import { useSessionStore } from '../../state/useSessionStore';
 import { formatTime } from '../../utils/format';
 
@@ -25,7 +26,19 @@ export function GameHUD({ zoom, onRecenter }: Props) {
 
   const onHint = () => {
     if (useSessionStore.getState().hintsRemaining <= 0) {
-      Alert.alert('Hints', 'No hints left for this puzzle.');
+      // Out of hints: offer a rewarded ad for one more (no-op in Expo Go/web,
+      // where the AdMob native module is unavailable).
+      Alert.alert('Out of hints', 'Watch a short ad to earn one more hint?', [
+        { text: 'No thanks', style: 'cancel' },
+        {
+          text: 'Watch ad',
+          onPress: () =>
+            showRewardedForHint(
+              () => useSessionStore.getState().addBonusHint(),
+              () => Alert.alert('Hints', 'No ad is available right now.'),
+            ),
+        },
+      ]);
       return;
     }
     // Auto-places one random piece; limited per game (HINTS_PER_GAME).

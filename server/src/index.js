@@ -63,6 +63,15 @@ app.put('/api/progress/:userId', (req, res) => {
   res.json({ rows: store.mergeProgressRows(req.params.userId, rows) });
 });
 
+app.get('/api/leaderboard', (req, res) => {
+  const { puzzleId, difficulty } = req.query;
+  if (typeof puzzleId !== 'string' || typeof difficulty !== 'string') {
+    res.status(400).json({ error: 'puzzleId and difficulty query params required' });
+    return;
+  }
+  res.json({ entries: store.getLeaderboard(puzzleId, difficulty) });
+});
+
 app.get('/api/profile/:userId', (req, res) => {
   const fallbackName = typeof req.query.name === 'string' ? req.query.name : 'Player';
   const profile = store.getProfile(req.params.userId, fallbackName);

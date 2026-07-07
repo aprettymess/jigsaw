@@ -65,6 +65,13 @@ export function SettingsScreen({ navigation }: Props) {
           variant="secondary"
           onPress={() => navigation.navigate('Account')}
         />
+        {profile.isAdmin && (
+          <Button
+            label="Moderation queue (admin)"
+            variant="secondary"
+            onPress={() => navigation.navigate('Admin')}
+          />
+        )}
       </View>
     </Screen>
   );

@@ -5,6 +5,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { absoluteFill, colors } from '../config/theme';
 import type { RootStackParamList } from '../navigation/AppNavigator';
+import { maybeShowInterstitialAfterCompletion } from '../services/ads';
 import { loadSavedSession } from '../services/storage';
 import { progressKey } from '../services/progressService';
 import { useCatalogStore } from '../state/useCatalogStore';
@@ -65,6 +66,12 @@ export function GameScreen({ navigation, route }: Props) {
     if (status !== 'playing') return;
     const interval = setInterval(() => useSessionStore.getState().tick(), 1000);
     return () => clearInterval(interval);
+  }, [status]);
+
+  // Interstitial ad at the natural break after completion (every 2nd finish;
+  // silently does nothing in Expo Go / on web).
+  useEffect(() => {
+    if (status === 'completed') maybeShowInterstitialAfterCompletion();
   }, [status]);
 
   // Android hardware back opens the pause menu instead of leaving mid-game.
@@ -143,6 +150,12 @@ export function GameScreen({ navigation, route }: Props) {
             }
           }}
           onBackToLevels={() => navigation.goBack()}
+          onLeaderboard={() =>
+            navigation.navigate('Leaderboard', {
+              puzzleId: puzzle.id,
+              difficulty: route.params.difficulty,
+            })
+          }
         />
       )}
     </View>
