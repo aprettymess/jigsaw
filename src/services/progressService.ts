@@ -7,6 +7,7 @@ export interface RemoteProgressRow {
   completed: boolean;
   bestStars: number;
   bestTimeSeconds: number | null;
+  bestMoves: number | null;
 }
 
 export const progressKey = (puzzleId: string, difficulty: Difficulty): string => `${puzzleId}:${difficulty}`;
@@ -19,10 +20,12 @@ export const progressKey = (puzzleId: string, difficulty: Difficulty): string =>
 export function mergeProgress(local: PuzzleProgress | undefined, remote: PuzzleProgress): PuzzleProgress {
   if (!local) return remote;
   const times = [local.bestTimeSeconds, remote.bestTimeSeconds].filter((t): t is number => t != null);
+  const moves = [local.bestMoves, remote.bestMoves].filter((m): m is number => m != null);
   return {
     completed: local.completed || remote.completed,
     bestStars: Math.max(local.bestStars, remote.bestStars),
     bestTimeSeconds: times.length ? Math.min(...times) : null,
+    bestMoves: moves.length ? Math.min(...moves) : null,
   };
 }
 
@@ -41,6 +44,7 @@ export async function pullAll(userId: string): Promise<RemoteProgressRow[] | nul
       completed: !!row.completed,
       bestStars: row.best_stars ?? 0,
       bestTimeSeconds: row.best_time_seconds ?? null,
+      bestMoves: row.best_moves ?? null,
     }));
   } catch (err) {
     console.warn('progress: pull threw', err);
@@ -68,6 +72,7 @@ async function pushRows(
         completed: r.progress.completed,
         best_stars: r.progress.bestStars,
         best_time_seconds: r.progress.bestTimeSeconds,
+        best_moves: r.progress.bestMoves,
       })),
     });
     if (error) console.warn('progress: push failed', error);

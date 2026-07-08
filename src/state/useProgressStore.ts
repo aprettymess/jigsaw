@@ -8,6 +8,7 @@ import type { Difficulty, PuzzleProgress } from '../types';
 interface ApplyResultInfo {
   isNewBestStars: boolean;
   isNewBestTime: boolean;
+  isNewBestMoves: boolean;
   /** The stored (merged, best-of) record — callers push this to the backend. */
   merged: PuzzleProgress;
 }
@@ -22,7 +23,13 @@ interface ProgressState {
   cloudOwnerId: string | null;
   /** Coin-locked puzzles "unlocked" via the mock dev unlock (§9 stub only). */
   mockUnlockedIds: string[];
-  applyResult: (puzzleId: string, difficulty: Difficulty, stars: number, timeSeconds: number) => ApplyResultInfo;
+  applyResult: (
+    puzzleId: string,
+    difficulty: Difficulty,
+    stars: number,
+    timeSeconds: number,
+    moves: number,
+  ) => ApplyResultInfo;
   mergeRemote: (rows: RemoteProgressRow[]) => void;
   /**
    * Must be called BEFORE syncing as `userId`. If the mirror belongs to a
@@ -43,18 +50,24 @@ export const useProgressStore = create<ProgressState>()(
       cloudOwnerId: null,
       mockUnlockedIds: [],
 
-      applyResult: (puzzleId, difficulty, stars, timeSeconds) => {
+      applyResult: (puzzleId, difficulty, stars, timeSeconds, moves) => {
         const key = progressKey(puzzleId, difficulty);
         const prev = get().progress[key];
         const isNewBestStars = !prev || stars > prev.bestStars;
         const isNewBestTime = !prev || prev.bestTimeSeconds == null || timeSeconds < prev.bestTimeSeconds;
+        const isNewBestMoves = !prev || prev.bestMoves == null || moves < prev.bestMoves;
         // "Replay only improves": merge keeps the best of old and new.
         // Pushing to the backend is the caller's job (useSessionStore) —
         // importing auth state here would create a require cycle.
-        const next = mergeProgress(prev, { completed: true, bestStars: stars, bestTimeSeconds: timeSeconds });
+        const next = mergeProgress(prev, {
+          completed: true,
+          bestStars: stars,
+          bestTimeSeconds: timeSeconds,
+          bestMoves: moves,
+        });
         set((state) => ({ progress: { ...state.progress, [key]: next } }));
 
-        return { isNewBestStars, isNewBestTime, merged: next };
+        return { isNewBestStars, isNewBestTime, isNewBestMoves, merged: next };
       },
 
       mergeRemote: (rows) => {
@@ -66,6 +79,7 @@ export const useProgressStore = create<ProgressState>()(
               completed: row.completed,
               bestStars: row.bestStars,
               bestTimeSeconds: row.bestTimeSeconds,
+              bestMoves: row.bestMoves ?? null,
             });
           }
           return { progress: merged };

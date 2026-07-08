@@ -74,6 +74,7 @@ export function LeaderboardScreen({ navigation, route }: Props) {
                   {item.isMe ? ' (you)' : ''}
                 </Text>
                 <StarRating stars={item.bestStars} size={12} />
+                {item.bestMoves != null && <Text style={styles.moves}>{item.bestMoves} mv</Text>}
                 <Text style={styles.time}>{formatTime(item.bestTimeSeconds)}</Text>
               </View>
             )}
@@ -116,5 +117,6 @@ const styles = StyleSheet.create({
   rank: { color: colors.textDim, fontWeight: '800', width: 44 },
   rankTop: { color: colors.accent },
   name: { color: colors.text, flex: 1, fontSize: fontSize.sm, fontWeight: '600' },
+  moves: { color: colors.textDim, fontSize: fontSize.xs, fontVariant: ['tabular-nums'] },
   time: { color: colors.text, fontWeight: '800', fontVariant: ['tabular-nums'] },
 });

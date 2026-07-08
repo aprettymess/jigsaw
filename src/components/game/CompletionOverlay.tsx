@@ -64,7 +64,9 @@ export function CompletionOverlay({
           </View>
           <View style={styles.stat}>
             <Text style={styles.statValue}>{result.moveCount}</Text>
-            <Text style={styles.statLabel}>moves</Text>
+            <Text style={styles.statLabel}>
+              {result.isNewBestMoves ? `moves (min ${result.parMoves}) — best!` : `moves (min ${result.parMoves})`}
+            </Text>
           </View>
         </View>
 

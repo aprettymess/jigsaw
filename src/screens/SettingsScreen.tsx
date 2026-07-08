@@ -16,9 +16,14 @@ export function SettingsScreen({ navigation }: Props) {
   const settings = useSettingsStore();
   const profile = useAuthStore((s) => s.profile);
 
-  const rows: Array<{ key: 'showGhostPreview' | 'soundEnabled' | 'hapticsEnabled'; label: string; hint?: string }> = [
+  const rows: Array<{
+    key: 'showGhostPreview' | 'soundEnabled' | 'musicEnabled' | 'hapticsEnabled';
+    label: string;
+    hint?: string;
+  }> = [
     { key: 'showGhostPreview', label: 'Ghost preview on board', hint: 'Faint image guide inside the frame' },
-    { key: 'soundEnabled', label: 'Sound', hint: 'Snap, hint and completion sounds' },
+    { key: 'soundEnabled', label: 'Sound effects', hint: 'Snap, hint and completion sounds' },
+    { key: 'musicEnabled', label: 'Music', hint: 'Subtle background music while solving' },
     { key: 'hapticsEnabled', label: 'Haptics', hint: 'Vibration on snap and completion' },
   ];
 

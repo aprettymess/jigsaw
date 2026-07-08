@@ -293,6 +293,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       pieceOrder: state.pieceOrder.filter((pid) => pid !== id),
       selectedPieceId: state.selectedPieceId === id ? null : state.selectedPieceId,
       hintsRemaining: state.hintsRemaining - 1,
+      // A hint counts as a move: beating par should require skill, not hints.
+      moveCount: state.moveCount + 1,
     });
     hintFeedback();
     if (lockedCount === geometry.pieceCount) {
@@ -386,7 +388,7 @@ function finishSession(
 
   const bests = useProgressStore
     .getState()
-    .applyResult(state.puzzle.id, state.difficulty, stars, state.elapsedSeconds);
+    .applyResult(state.puzzle.id, state.difficulty, stars, state.elapsedSeconds, state.moveCount);
   const userId = useAuthStore.getState().userId;
   if (userId) void pushOneProgress(userId, state.puzzle.id, state.difficulty, bests.merged);
   useAuthStore.getState().addCoins(coinsAwarded);
@@ -400,9 +402,12 @@ function finishSession(
       stars,
       timeSeconds: state.elapsedSeconds,
       moveCount: state.moveCount,
+      // Theoretical minimum: every piece placed with a single correct move.
+      parMoves: state.geometry?.pieceCount ?? 0,
       coinsAwarded,
       isNewBestStars: bests.isNewBestStars,
       isNewBestTime: bests.isNewBestTime,
+      isNewBestMoves: bests.isNewBestMoves,
     },
   });
 }

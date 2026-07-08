@@ -91,9 +91,12 @@ export interface CompletionResult {
   stars: number;
   timeSeconds: number;
   moveCount: number;
+  /** Theoretical minimum moves = piece count (competitive benchmark). */
+  parMoves: number;
   coinsAwarded: number;
   isNewBestStars: boolean;
   isNewBestTime: boolean;
+  isNewBestMoves: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -104,6 +107,8 @@ export interface PuzzleProgress {
   completed: boolean;
   bestStars: number;
   bestTimeSeconds: number | null;
+  /** Fewest moves ever used to finish (par = piece count); null = never. */
+  bestMoves: number | null;
 }
 
 export interface Profile {

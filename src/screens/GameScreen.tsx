@@ -6,6 +6,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { absoluteFill, colors } from '../config/theme';
 import type { RootStackParamList } from '../navigation/AppNavigator';
 import { maybeShowInterstitialAfterCompletion } from '../services/ads';
+import { startMusic, stopMusic } from '../services/music';
 import { loadSavedSession } from '../services/storage';
 import { progressKey } from '../services/progressService';
 import { useCatalogStore } from '../state/useCatalogStore';
@@ -73,6 +74,12 @@ export function GameScreen({ navigation, route }: Props) {
   useEffect(() => {
     if (status === 'completed') maybeShowInterstitialAfterCompletion();
   }, [status]);
+
+  // Background music for the whole game scene (respects the Music toggle).
+  useEffect(() => {
+    startMusic();
+    return () => stopMusic();
+  }, []);
 
   // Android hardware back opens the pause menu instead of leaving mid-game.
   useEffect(() => {

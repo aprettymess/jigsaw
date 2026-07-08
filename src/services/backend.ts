@@ -108,6 +108,7 @@ export async function pushAllProgress(
         completed: value.completed,
         bestStars: value.bestStars,
         bestTimeSeconds: value.bestTimeSeconds,
+        bestMoves: value.bestMoves ?? null,
       };
     });
     return localPushProgress(userId, rows);
@@ -129,6 +130,7 @@ export async function pushOneProgress(
         completed: progress.completed,
         bestStars: progress.bestStars,
         bestTimeSeconds: progress.bestTimeSeconds,
+        bestMoves: progress.bestMoves ?? null,
       },
     ]);
   }

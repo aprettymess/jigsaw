@@ -9,6 +9,8 @@ export interface LeaderboardEntry {
   displayName: string;
   bestTimeSeconds: number;
   bestStars: number;
+  /** Fewest moves (par = piece count); null until synced with new schema. */
+  bestMoves?: number | null;
   /** Set when this row belongs to the current player. */
   isMe?: boolean;
 }
@@ -53,6 +55,7 @@ export async function fetchLeaderboard(
         displayName: row.display_name ?? 'Player',
         bestTimeSeconds: row.best_time_seconds,
         bestStars: row.best_stars ?? 0,
+        bestMoves: row.best_moves ?? null,
         isMe: myRank != null && Number(row.rank) === Number(myRank),
       }));
       return { entries, myRank: myRank != null ? Number(myRank) : null };

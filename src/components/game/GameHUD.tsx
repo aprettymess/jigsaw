@@ -62,7 +62,7 @@ export function GameHUD({ zoom, onRecenter }: Props) {
         </View>
         <View style={styles.statChip}>
           <Text style={styles.statValue}>{moveCount}</Text>
-          <Text style={styles.statLabel}>moves</Text>
+          <Text style={styles.statLabel}>moves · min {pieceCount}</Text>
         </View>
         <View style={styles.statChip}>
           <Text style={styles.statValue}>

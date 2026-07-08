@@ -74,6 +74,7 @@ export class JsonStore {
         completed: !!value.completed,
         bestStars: value.bestStars ?? 0,
         bestTimeSeconds: value.bestTimeSeconds ?? null,
+        bestMoves: value.bestMoves ?? null,
       };
     });
   }
@@ -89,6 +90,7 @@ export class JsonStore {
         displayName: this.data.profiles[userId]?.displayName ?? 'Player',
         bestTimeSeconds: row.bestTimeSeconds,
         bestStars: row.bestStars ?? 0,
+        bestMoves: row.bestMoves ?? null,
         userId,
       });
     }
@@ -98,6 +100,7 @@ export class JsonStore {
       displayName: e.displayName,
       bestTimeSeconds: e.bestTimeSeconds,
       bestStars: e.bestStars,
+      bestMoves: e.bestMoves,
       userId: e.userId,
     }));
   }
@@ -120,16 +123,19 @@ export class JsonStore {
         bestTimeSeconds: Number.isFinite(row.bestTimeSeconds) && row.bestTimeSeconds >= 0
           ? Math.round(row.bestTimeSeconds)
           : null,
+        bestMoves: Number.isFinite(row.bestMoves) && row.bestMoves >= 1 ? Math.round(row.bestMoves) : null,
       };
       if (!prev) {
         byKey[key] = incoming;
         continue;
       }
       const times = [prev.bestTimeSeconds, incoming.bestTimeSeconds].filter((t) => t != null);
+      const moves = [prev.bestMoves, incoming.bestMoves].filter((m) => m != null);
       byKey[key] = {
         completed: prev.completed || incoming.completed,
         bestStars: Math.max(prev.bestStars ?? 0, incoming.bestStars),
         bestTimeSeconds: times.length ? Math.min(...times) : null,
+        bestMoves: moves.length ? Math.min(...moves) : null,
       };
     }
     this.save();
